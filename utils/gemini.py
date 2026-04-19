@@ -6,7 +6,7 @@ import urllib.error
 # Key resolution: env var first, then the literal fallback value
 GEMINI_API_KEY = os.environ.get(
     "GEMINI_API_KEY",
-    "AIzaSyCwJvo_35wn-KXMnDazn5we0HafvlRwk8A"   # dev-time default
+    "AIzaSyBcpQjLTBNcxvfHuxWgsdl254Nb5IMT9xo"   # dev-time default
 )
 
 GEMINI_URL = (
