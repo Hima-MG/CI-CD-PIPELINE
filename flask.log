@@ -1,0 +1,43 @@
+ * Serving Flask app 'app'
+ * Debug mode: off
+WARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.
+ * Running on http://127.0.0.1:5000
+Press CTRL+C to quit
+127.0.0.1 - - [19/Apr/2026 14:18:16] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [19/Apr/2026 14:18:45] "POST /predict HTTP/1.1" 200 -
+127.0.0.1 - - [19/Apr/2026 14:18:45] "POST /anomaly HTTP/1.1" 200 -
+127.0.0.1 - - [19/Apr/2026 14:18:46] "GET /stats HTTP/1.1" 200 -
+127.0.0.1 - - [19/Apr/2026 14:18:46] "GET /logs HTTP/1.1" 200 -
+127.0.0.1 - - [19/Apr/2026 14:18:46] "HEAD /export/predictions HTTP/1.1" 200 -
+127.0.0.1 - - [19/Apr/2026 14:19:39] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [19/Apr/2026 14:19:39] "GET /static/css/style.css HTTP/1.1" 200 -
+127.0.0.1 - - [19/Apr/2026 14:19:39] "GET /history/predictions HTTP/1.1" 200 -
+127.0.0.1 - - [19/Apr/2026 14:19:39] "GET /stats HTTP/1.1" 200 -
+127.0.0.1 - - [19/Apr/2026 14:19:45] "POST /predict HTTP/1.1" 200 -
+127.0.0.1 - - [19/Apr/2026 14:19:45] "GET /history/predictions HTTP/1.1" 200 -
+127.0.0.1 - - [19/Apr/2026 14:19:45] "GET /stats HTTP/1.1" 200 -
+127.0.0.1 - - [19/Apr/2026 14:20:08] "GET /stats HTTP/1.1" 200 -
+127.0.0.1 - - [19/Apr/2026 14:20:15] "POST /predict HTTP/1.1" 200 -
+127.0.0.1 - - [19/Apr/2026 14:20:15] "GET /history/predictions HTTP/1.1" 200 -
+127.0.0.1 - - [19/Apr/2026 14:20:15] "GET /stats HTTP/1.1" 200 -
+127.0.0.1 - - [19/Apr/2026 14:20:19] "POST /predict HTTP/1.1" 200 -
+127.0.0.1 - - [19/Apr/2026 14:20:19] "GET /history/predictions HTTP/1.1" 200 -
+127.0.0.1 - - [19/Apr/2026 14:20:19] "GET /stats HTTP/1.1" 200 -
+127.0.0.1 - - [19/Apr/2026 14:20:23] "GET /anomaly-page HTTP/1.1" 200 -
+127.0.0.1 - - [19/Apr/2026 14:20:23] "GET /static/css/style.css HTTP/1.1" 304 -
+127.0.0.1 - - [19/Apr/2026 14:20:23] "GET /history/anomalies HTTP/1.1" 200 -
+127.0.0.1 - - [19/Apr/2026 14:20:23] "GET /stats HTTP/1.1" 200 -
+127.0.0.1 - - [19/Apr/2026 14:20:27] "POST /anomaly HTTP/1.1" 200 -
+127.0.0.1 - - [19/Apr/2026 14:20:27] "GET /history/anomalies HTTP/1.1" 200 -
+127.0.0.1 - - [19/Apr/2026 14:20:27] "GET /stats HTTP/1.1" 200 -
+127.0.0.1 - - [19/Apr/2026 14:20:50] "GET /anomaly-page HTTP/1.1" 200 -
+127.0.0.1 - - [19/Apr/2026 14:20:50] "GET /static/css/style.css HTTP/1.1" 304 -
+127.0.0.1 - - [19/Apr/2026 14:20:50] "GET /history/anomalies HTTP/1.1" 200 -
+127.0.0.1 - - [19/Apr/2026 14:20:50] "GET /stats HTTP/1.1" 200 -
+127.0.0.1 - - [19/Apr/2026 14:20:53] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [19/Apr/2026 14:20:53] "GET /static/css/style.css HTTP/1.1" 304 -
+127.0.0.1 - - [19/Apr/2026 14:20:53] "GET /history/predictions HTTP/1.1" 200 -
+127.0.0.1 - - [19/Apr/2026 14:20:53] "GET /stats HTTP/1.1" 200 -
+127.0.0.1 - - [19/Apr/2026 14:20:56] "POST /predict HTTP/1.1" 200 -
+127.0.0.1 - - [19/Apr/2026 14:20:56] "GET /stats HTTP/1.1" 200 -
+127.0.0.1 - - [19/Apr/2026 14:20:56] "GET /history/predictions HTTP/1.1" 200 -

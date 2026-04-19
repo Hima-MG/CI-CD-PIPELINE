@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Build Failure Prediction — AI CI/CD Pipeline</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+<!-- ─── Toast container ──────────────────────────────── -->
+<div id="toast-container"></div>
+
+<!-- ─── Nav ──────────────────────────────────────────── -->
+<nav class="nav">
+  <a class="nav__logo" href="/">
+    <span class="dot"></span> AI CI/CD Pipeline
+  </a>
+  <div class="nav__links">
+    <a href="/" class="nav__link active">Build Prediction</a>
+    <a href="/anomaly-page" class="nav__link">Anomaly Detection</a>
+  </div>
+  <div class="nav__right">
+    <span class="nav__badge">XGBoost Model</span>
+  </div>
+</nav>
+
+<!-- ─── Page ──────────────────────────────────────────── -->
+<div class="page">
+
+  <div class="page-header">
+    <h1>Build Failure <span>Prediction</span></h1>
+    <p>Enter code quality metrics to get an ML-powered build risk assessment with Gemini AI explanations.</p>
+  </div>
+
+  <!-- Stat strip -->
+  <div class="stat-strip" id="statStrip">
+    <div class="stat-tile" style="--tile-c:var(--accent)">
+      <div class="stat-tile__icon">📊</div>
+      <div class="stat-tile__val" id="sTotalPred">—</div>
+      <div class="stat-tile__label">Total Predictions</div>
+    </div>
+    <div class="stat-tile" style="--tile-c:var(--success)">
+      <div class="stat-tile__icon">✅</div>
+      <div class="stat-tile__val" id="sPassRate">—</div>
+      <div class="stat-tile__label">Pass Rate</div>
+    </div>
+    <div class="stat-tile" style="--tile-c:var(--danger)">
+      <div class="stat-tile__icon">❌</div>
+      <div class="stat-tile__val" id="sFailCount">—</div>
+      <div class="stat-tile__label">Failed Builds</div>
+    </div>
+    <div class="stat-tile" style="--tile-c:var(--purple)">
+      <div class="stat-tile__icon">✨</div>
+      <div class="stat-tile__val" id="sGeminiAI">Live</div>
+      <div class="stat-tile__label">Gemini AI</div>
+    </div>
+  </div>
+
+  <!-- Main split: form + result -->
+  <div class="split">
+
+    <!-- LEFT: Input form -->
+    <div class="card">
+      <div class="card__title">⚙ Code Metrics Input</div>
+
+      <form id="predictForm" novalidate>
+
+        <div class="section-title">Primary Metrics</div>
+        <div class="form-grid">
+
+          <div class="field">
+            <label class="field__label">LOC Total</label>
+            <input class="field__input" type="number" name="LOC_TOTAL"
+                   value="150" min="0" placeholder="e.g. 150" />
+          </div>
+
+          <div class="field">
+            <label class="field__label">Cyclomatic Complexity</label>
+            <input class="field__input" type="number" name="CYCLOMATIC_COMPLEXITY"
+                   value="5" min="0" placeholder="e.g. 5" />
+          </div>
+
+          <div class="field">
+            <label class="field__label">Branch Count</label>
+            <input class="field__input" type="number" name="BRANCH_COUNT"
+                   value="8" min="0" placeholder="e.g. 8" />
+          </div>
+
+          <div class="field">
+            <label class="field__label">Halstead Effort</label>
+            <input class="field__input" type="number" name="HALSTEAD_EFFORT"
+                   value="2500" min="0" step="any" placeholder="e.g. 2500" />
+          </div>
+
+          <div class="field">
+            <label class="field__label">LOC Executable</label>
+            <input class="field__input" type="number" name="LOC_EXECUTABLE"
+                   value="80" min="0" placeholder="e.g. 80" />
+          </div>
+
+          <div class="field">
+            <label class="field__label">Num Operators</label>
+            <input class="field__input" type="number" name="NUM_OPERATORS"
+                   value="40" min="0" placeholder="e.g. 40" />
+          </div>
+
+          <div class="field">
+            <label class="field__label">Num Operands</label>
+            <input class="field__input" type="number" name="NUM_OPERANDS"
+                   value="35" min="0" placeholder="e.g. 35" />
+          </div>
+
+        </div>
+
+        <details class="advanced">
+          <summary>Advanced Halstead & Complexity Metrics</summary>
+          <div class="form-grid">
+            <div class="field"><label class="field__label">LOC Blank</label>
+              <input class="field__input" type="number" name="LOC_BLANK" value="0" min="0" /></div>
+            <div class="field"><label class="field__label">LOC Code & Comment</label>
+              <input class="field__input" type="number" name="LOC_CODE_AND_COMMENT" value="0" min="0" /></div>
+            <div class="field"><label class="field__label">LOC Comments</label>
+              <input class="field__input" type="number" name="LOC_COMMENTS" value="0" min="0" /></div>
+            <div class="field"><label class="field__label">Design Complexity</label>
+              <input class="field__input" type="number" name="DESIGN_COMPLEXITY" value="1" min="0" /></div>
+            <div class="field"><label class="field__label">Essential Complexity</label>
+              <input class="field__input" type="number" name="ESSENTIAL_COMPLEXITY" value="1" min="0" /></div>
+            <div class="field"><label class="field__label">Halstead Content</label>
+              <input class="field__input" type="number" name="HALSTEAD_CONTENT" value="0" step="any" /></div>
+            <div class="field"><label class="field__label">Halstead Difficulty</label>
+              <input class="field__input" type="number" name="HALSTEAD_DIFFICULTY" value="0" step="any" /></div>
+            <div class="field"><label class="field__label">Halstead Error Est.</label>
+              <input class="field__input" type="number" name="HALSTEAD_ERROR_EST" value="0" step="any" /></div>
+            <div class="field"><label class="field__label">Halstead Length</label>
+              <input class="field__input" type="number" name="HALSTEAD_LENGTH" value="0" min="0" /></div>
+            <div class="field"><label class="field__label">Halstead Level</label>
+              <input class="field__input" type="number" name="HALSTEAD_LEVEL" value="0" step="any" /></div>
+            <div class="field"><label class="field__label">Halstead Prog Time</label>
+              <input class="field__input" type="number" name="HALSTEAD_PROG_TIME" value="0" step="any" /></div>
+            <div class="field"><label class="field__label">Halstead Volume</label>
+              <input class="field__input" type="number" name="HALSTEAD_VOLUME" value="0" step="any" /></div>
+            <div class="field"><label class="field__label">Num Unique Operands</label>
+              <input class="field__input" type="number" name="NUM_UNIQUE_OPERANDS" value="0" min="0" /></div>
+            <div class="field"><label class="field__label">Num Unique Operators</label>
+              <input class="field__input" type="number" name="NUM_UNIQUE_OPERATORS" value="0" min="0" /></div>
+          </div>
+        </details>
+
+        <div class="btn-row">
+          <button type="submit" class="btn btn-primary" id="predictBtn">
+            Run Prediction
+          </button>
+          <button type="button" class="btn btn-ghost" id="loadHighRisk">Load High-Risk Sample</button>
+          <button type="button" class="btn btn-ghost" id="resetBtn">Clear</button>
+        </div>
+
+      </form>
+    </div><!-- /form card -->
+
+    <!-- RIGHT: Result panel -->
+    <div>
+      <div class="card" id="placeholderCard">
+        <div class="empty-state" style="padding:3rem 1rem;">
+          <div style="font-size:2.5rem;margin-bottom:.75rem;opacity:.3;">📈</div>
+          <p>Fill in the metrics and click <strong>Run Prediction</strong><br>to see your build risk analysis here.</p>
+        </div>
+      </div>
+
+      <div class="result-panel" id="resultPanel">
+        <div class="card">
+          <div class="card__title">Analysis Result</div>
+
+          <!-- Verdict banner -->
+          <div class="verdict-banner" id="verdictBanner">
+            <div class="verdict-icon" id="verdictIcon"></div>
+            <div>
+              <div class="verdict-label" id="verdictLabel"></div>
+              <div class="verdict-sub" id="verdictSub"></div>
+            </div>
+          </div>
+
+          <!-- Metric pills -->
+          <div class="metric-row" id="metricRow"></div>
+
+          <!-- Risk gauge -->
+          <div class="gauge-wrap">
+            <div class="gauge-label">
+              <span>Defect Probability</span>
+              <span id="gaugeVal">0%</span>
+            </div>
+            <div class="gauge-track">
+              <div class="gauge-fill" id="gaugeFill" style="width:0%"></div>
+            </div>
+          </div>
+
+          <!-- Gemini explanation -->
+          <div class="gemini-section">
+            <div class="gemini-header">✨ Gemini AI Analysis</div>
+            <div class="gemini-body" id="geminiBody">Loading AI explanation…</div>
+          </div>
+
+          <!-- Export -->
+          <div class="btn-row mt-2">
+            <button class="btn btn-ghost btn-sm" id="exportJsonBtn">⬇ Export JSON</button>
+            <button class="btn btn-ghost btn-sm" onclick="window.location='/export/predictions'">⬇ Export All CSV</button>
+          </div>
+        </div>
+      </div><!-- /result-panel -->
+    </div>
+
+  </div><!-- /split -->
+
+  <!-- ─── Charts + History + Logs ──────────────────────────── -->
+  <div class="card">
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="history">History Table</button>
+      <button class="tab-btn" data-tab="chart">Prediction Trend</button>
+      <button class="tab-btn" data-tab="logs">System Logs</button>
+    </div>
+
+    <!-- History tab -->
+    <div class="tab-pane active" id="tab-history">
+      <div class="flex-between mt-1" style="margin-bottom:.75rem;">
+        <span class="text-small">Last 20 build predictions</span>
+        <a href="/export/predictions" class="btn btn-ghost btn-sm">⬇ CSV Export</a>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>#</th><th>Result</th><th>Probability</th><th>Risk</th><th>Timestamp (UTC)</th>
+            </tr>
+          </thead>
+          <tbody id="historyBody">
+            <tr><td colspan="5" class="empty-state">Loading…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Chart tab -->
+    <div class="tab-pane" id="tab-chart">
+      <div class="chart-wrap mt-2">
+        <canvas id="predChart"></canvas>
+      </div>
+    </div>
+
+    <!-- Logs tab -->
+    <div class="tab-pane" id="tab-logs">
+      <div class="flex-between mt-1" style="margin-bottom:.75rem;">
+        <span class="text-small">Recent system events</span>
+        <button class="btn btn-ghost btn-sm" id="refreshLogs">↻ Refresh</button>
+      </div>
+      <div class="log-viewer" id="logViewer">Loading logs…</div>
+    </div>
+
+  </div><!-- /card tabs -->
+
+</div><!-- /page -->
+
+<!-- ─── JavaScript ────────────────────────────────────────── -->
+<script>
+/* ═══════════════════════════════════════════════
+   TOAST
+   ═══════════════════════════════════════════════ */
+function toast(msg, type = "info") {
+  const icons = { success:"✓", error:"✗", info:"ℹ", warn:"⚠" };
+  const el = document.createElement("div");
+  el.className = `toast ${type}`;
+  el.innerHTML = `<span>${icons[type]||"•"}</span><span>${msg}</span>`;
+  document.getElementById("toast-container").appendChild(el);
+  setTimeout(() => {
+    el.classList.add("dying");
+    el.addEventListener("animationend", () => el.remove());
+  }, 3500);
+}
+
+/* ═══════════════════════════════════════════════
+   LOADING STATE
+   ═══════════════════════════════════════════════ */
+function setLoading(btn, on) {
+  if (on) {
+    btn.dataset.orig = btn.innerHTML;
+    btn.innerHTML = `<span class="spinner"></span> Working…`;
+    btn.disabled = true;
+  } else {
+    btn.innerHTML = btn.dataset.orig;
+    btn.disabled = false;
+  }
+}
+
+/* ═══════════════════════════════════════════════
+   FORM → JSON (guarantees all 21 features)
+   ═══════════════════════════════════════════════ */
+const ALL_FEATURES = [
+  "LOC_BLANK","BRANCH_COUNT","LOC_CODE_AND_COMMENT","LOC_COMMENTS",
+  "CYCLOMATIC_COMPLEXITY","DESIGN_COMPLEXITY","ESSENTIAL_COMPLEXITY",
+  "LOC_EXECUTABLE","HALSTEAD_CONTENT","HALSTEAD_DIFFICULTY",
+  "HALSTEAD_EFFORT","HALSTEAD_ERROR_EST","HALSTEAD_LENGTH",
+  "HALSTEAD_LEVEL","HALSTEAD_PROG_TIME","HALSTEAD_VOLUME",
+  "NUM_OPERANDS","NUM_OPERATORS","NUM_UNIQUE_OPERANDS",
+  "NUM_UNIQUE_OPERATORS","LOC_TOTAL"
+];
+
+function formToJSON(form) {
+  const obj = {};
+  ALL_FEATURES.forEach(f => obj[f] = 0);
+  new FormData(form).forEach((v, k) => { obj[k] = parseFloat(v) || 0; });
+  return obj;
+}
+
+/* ═══════════════════════════════════════════════
+   INPUT VALIDATION
+   ═══════════════════════════════════════════════ */
+function validateForm(form) {
+  let valid = true;
+  form.querySelectorAll("input[type=number]").forEach(inp => {
+    const v = parseFloat(inp.value);
+    if (isNaN(v) || v < 0) {
+      inp.classList.add("invalid"); valid = false;
+    } else {
+      inp.classList.remove("invalid");
+    }
+  });
+  if (!valid) toast("Please enter valid non-negative numbers for all fields.", "warn");
+  return valid;
+}
+
+/* ═══════════════════════════════════════════════
+   GAUGE COLOUR
+   ═══════════════════════════════════════════════ */
+function gaugeColor(pct) {
+  if (pct < 30) return "#22c55e";
+  if (pct < 70) return "#f59e0b";
+  return "#ef4444";
+}
+
+/* ═══════════════════════════════════════════════
+   STATE
+   ═══════════════════════════════════════════════ */
+let lastResult  = null;
+let lastMetrics = null;
+let predChart   = null;
+
+/* ═══════════════════════════════════════════════
+   PREDICT
+   ═══════════════════════════════════════════════ */
+document.getElementById("predictForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  if (!validateForm(e.target)) return;
+
+  const btn = document.getElementById("predictBtn");
+  setLoading(btn, true);
+  lastMetrics = formToJSON(e.target);
+
+  try {
+    const res = await fetch("/predict", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(lastMetrics)
+    });
+    lastResult = await res.json();
+    if (lastResult.error) throw new Error(lastResult.error);
+
+    renderResult(lastResult);
+    toast(`Prediction complete — ${lastResult.prediction} (${(lastResult.defect_probability*100).toFixed(1)}%)`,
+          lastResult.prediction === "Pass" ? "success" : "error");
+
+    await Promise.all([loadHistory(), loadStats()]);
+  } catch (err) {
+    toast("Prediction failed: " + err.message, "error");
+  } finally {
+    setLoading(btn, false);
+  }
+});
+
+/* ═══════════════════════════════════════════════
+   RENDER RESULT
+   ═══════════════════════════════════════════════ */
+function renderResult(r) {
+  document.getElementById("placeholderCard").style.display = "none";
+  const panel = document.getElementById("resultPanel");
+  panel.classList.add("visible");
+
+  const isPass = r.prediction === "Pass";
+  const cls    = isPass ? "pass" : "fail";
+  const pct    = Math.round(r.defect_probability * 100);
+
+  // Verdict banner
+  const banner = document.getElementById("verdictBanner");
+  banner.className = `verdict-banner ${cls}`;
+  document.getElementById("verdictIcon").textContent  = isPass ? "✅" : "🚨";
+  document.getElementById("verdictLabel").textContent = `Build: ${r.prediction}`;
+  document.getElementById("verdictSub").textContent   =
+    isPass ? "Safe to deploy — low defect risk detected."
+           : "Hold deployment — fix issues before merging.";
+
+  // Metric pills
+  document.getElementById("metricRow").innerHTML = `
+    <div class="metric-pill">
+      <div class="metric-pill__label">Result</div>
+      <div class="metric-pill__val val--${cls}">${r.prediction}</div>
+    </div>
+    <div class="metric-pill">
+      <div class="metric-pill__label">Defect Prob.</div>
+      <div class="metric-pill__val val--${r.risk_level.toLowerCase()}">${pct}%</div>
+    </div>
+    <div class="metric-pill">
+      <div class="metric-pill__label">Risk Level</div>
+      <div class="metric-pill__val val--${r.risk_level.toLowerCase()}">${r.risk_level}</div>
+    </div>
+  `;
+
+  // Gauge
+  const fill = document.getElementById("gaugeFill");
+  fill.style.width    = pct + "%";
+  fill.style.background = gaugeColor(pct);
+  document.getElementById("gaugeVal").textContent = pct + "%";
+
+  // Gemini
+  document.getElementById("geminiBody").textContent =
+    r.explanation || "No AI explanation available.";
+
+  // Export JSON
+  document.getElementById("exportJsonBtn").onclick = () => {
+    const blob = new Blob([JSON.stringify({metrics: lastMetrics, result: r}, null, 2)],
+                          {type: "application/json"});
+    const a = Object.assign(document.createElement("a"),
+      {href: URL.createObjectURL(blob), download: "prediction.json"});
+    a.click();
+    toast("JSON exported.", "success");
+  };
+
+  panel.scrollIntoView({behavior: "smooth", block: "nearest"});
+}
+
+/* ═══════════════════════════════════════════════
+   HISTORY TABLE
+   ═══════════════════════════════════════════════ */
+async function loadHistory() {
+  try {
+    const rows = await fetch("/history/predictions").then(r => r.json());
+    const tbody = document.getElementById("historyBody");
+    if (!rows.length) {
+      tbody.innerHTML = '<tr><td colspan="5" class="empty-state">No predictions yet.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = rows.map(r => `
+      <tr>
+        <td>${r.id}</td>
+        <td><span class="badge badge--${r.prediction.toLowerCase()}">${r.prediction}</span></td>
+        <td>${(r.defect_probability * 100).toFixed(1)}%</td>
+        <td><span class="badge badge--${r.risk_level.toLowerCase()}">${r.risk_level}</span></td>
+        <td class="text-small">${(r.timestamp||"").replace("T"," ").slice(0,19)}</td>
+      </tr>
+    `).join("");
+  } catch (_) {}
+}
+
+/* ═══════════════════════════════════════════════
+   STATS + CHART
+   ═══════════════════════════════════════════════ */
+async function loadStats() {
+  try {
+    const s = await fetch("/stats").then(r => r.json());
+    const p = s.predictions;
+
+    document.getElementById("sTotalPred").textContent = p.total;
+    document.getElementById("sPassRate").textContent  = p.pass_rate + "%";
+    document.getElementById("sFailCount").textContent = p.fail;
+
+    renderChart(p.history);
+  } catch (_) {}
+}
+
+function renderChart(history) {
+  const labels = history.map(h => h.t.slice(11));   // HH:MM
+  const data   = history.map(h => h.prob);
+  const colors = history.map(h => h.pred === "Fail" ? "#ef4444" : "#22c55e");
+
+  if (predChart) predChart.destroy();
+
+  const ctx = document.getElementById("predChart").getContext("2d");
+  predChart = new Chart(ctx, {
+    type: "line",
+    data: {
+      labels,
+      datasets: [{
+        label: "Defect Probability (%)",
+        data,
+        borderColor: "#4f8ef7",
+        backgroundColor: "rgba(79,142,247,.08)",
+        pointBackgroundColor: colors,
+        pointBorderColor: colors,
+        pointRadius: 5,
+        tension: 0.35,
+        fill: true,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { labels: { color: "#94a3b8", font: { size: 12 } } },
+        tooltip: {
+          callbacks: {
+            label: ctx => ` ${ctx.parsed.y.toFixed(1)}% — ${history[ctx.dataIndex].risk}`
+          }
+        }
+      },
+      scales: {
+        x: { ticks: { color: "#64748b" }, grid: { color: "#1e2235" } },
+        y: {
+          min: 0, max: 100,
+          ticks: { color: "#64748b", callback: v => v + "%" },
+          grid: { color: "#1e2235" }
+        }
+      }
+    }
+  });
+}
+
+/* ═══════════════════════════════════════════════
+   LOGS
+   ═══════════════════════════════════════════════ */
+async function loadLogs() {
+  try {
+    const logs = await fetch("/logs").then(r => r.json());
+    const el = document.getElementById("logViewer");
+    if (!logs.length) { el.textContent = "No log entries yet."; return; }
+    el.innerHTML = logs.map(l => `
+      <div class="log-line">
+        <span class="log-line__time">${(l.timestamp||"").replace("T"," ").slice(0,19)}</span>
+        <span class="log-line__type ${l.event_type}">[${l.event_type.toUpperCase()}]</span>
+        <span class="log-line__msg">${l.message}</span>
+      </div>
+    `).join("");
+  } catch (_) {}
+}
+
+document.getElementById("refreshLogs").addEventListener("click", () => {
+  loadLogs();
+  toast("Logs refreshed.", "info");
+});
+
+/* ═══════════════════════════════════════════════
+   TABS
+   ═══════════════════════════════════════════════ */
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const target = btn.dataset.tab;
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById("tab-" + target).classList.add("active");
+
+    if (target === "logs") loadLogs();
+    if (target === "chart") loadStats();
+  });
+});
+
+/* ═══════════════════════════════════════════════
+   SAMPLE LOADERS
+   ═══════════════════════════════════════════════ */
+document.getElementById("loadHighRisk").addEventListener("click", () => {
+  const sample = {
+    LOC_TOTAL:320, CYCLOMATIC_COMPLEXITY:18, BRANCH_COUNT:22,
+    HALSTEAD_EFFORT:12500, LOC_EXECUTABLE:250, NUM_OPERATORS:210, NUM_OPERANDS:195,
+    LOC_BLANK:12, LOC_CODE_AND_COMMENT:6, LOC_COMMENTS:10, DESIGN_COMPLEXITY:14,
+    ESSENTIAL_COMPLEXITY:11, HALSTEAD_CONTENT:68, HALSTEAD_DIFFICULTY:22,
+    HALSTEAD_ERROR_EST:0.45, HALSTEAD_LENGTH:480, HALSTEAD_LEVEL:0.045,
+    HALSTEAD_PROG_TIME:694, HALSTEAD_VOLUME:612, NUM_UNIQUE_OPERANDS:58,
+    NUM_UNIQUE_OPERATORS:26
+  };
+  const form = document.getElementById("predictForm");
+  Object.entries(sample).forEach(([k,v]) => {
+    const el = form.querySelector(`[name="${k}"]`);
+    if (el) el.value = v;
+  });
+  toast("High-risk sample loaded.", "warn");
+});
+
+document.getElementById("resetBtn").addEventListener("click", () => {
+  document.getElementById("predictForm").reset();
+  document.getElementById("placeholderCard").style.display = "";
+  document.getElementById("resultPanel").classList.remove("visible");
+});
+
+/* ═══════════════════════════════════════════════
+   INIT
+   ═══════════════════════════════════════════════ */
+(async () => {
+  await Promise.all([loadHistory(), loadStats()]);
+})();
+</script>
+</body>
+</html>

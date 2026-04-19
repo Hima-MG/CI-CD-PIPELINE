@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Anomaly Detection — AI CI/CD Pipeline</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+<div id="toast-container"></div>
+
+<!-- ─── Nav ──────────────────────────────────────────── -->
+<nav class="nav">
+  <a class="nav__logo" href="/">
+    <span class="dot"></span> AI CI/CD Pipeline
+  </a>
+  <div class="nav__links">
+    <a href="/" class="nav__link">Build Prediction</a>
+    <a href="/anomaly-page" class="nav__link active">Anomaly Detection</a>
+  </div>
+  <div class="nav__right">
+    <span class="nav__badge">Isolation Forest</span>
+  </div>
+</nav>
+
+<!-- ─── Page ──────────────────────────────────────────── -->
+<div class="page">
+
+  <div class="page-header">
+    <h1>Transaction <span>Anomaly Detection</span></h1>
+    <p>Post-deployment fraud monitoring using Isolation Forest. Anomalies trigger automatic rollback.</p>
+  </div>
+
+  <!-- Stat strip -->
+  <div class="stat-strip">
+    <div class="stat-tile" style="--tile-c:var(--accent)">
+      <div class="stat-tile__icon">🔍</div>
+      <div class="stat-tile__val" id="sTotalScans">—</div>
+      <div class="stat-tile__label">Total Scans</div>
+    </div>
+    <div class="stat-tile" style="--tile-c:var(--success)">
+      <div class="stat-tile__icon">✅</div>
+      <div class="stat-tile__val" id="sNormalCount">—</div>
+      <div class="stat-tile__label">Normal</div>
+    </div>
+    <div class="stat-tile" style="--tile-c:var(--danger)">
+      <div class="stat-tile__icon">🚨</div>
+      <div class="stat-tile__val" id="sFlaggedCount">—</div>
+      <div class="stat-tile__label">Anomalies Flagged</div>
+    </div>
+    <div class="stat-tile" style="--tile-c:var(--warn)">
+      <div class="stat-tile__icon">🔄</div>
+      <div class="stat-tile__val" id="sFlagRate">—</div>
+      <div class="stat-tile__label">Flag Rate</div>
+    </div>
+  </div>
+
+  <!-- Main split -->
+  <div class="split">
+
+    <!-- LEFT: Input form -->
+    <div class="card">
+      <div class="card__title">💳 Transaction Input</div>
+
+      <form id="anomalyForm" novalidate>
+
+        <div class="section-title">Core Fields</div>
+        <div class="form-grid">
+          <div class="field">
+            <label class="field__label">Amount ($)</label>
+            <input class="field__input" type="number" name="Amount"
+                   value="149.62" min="0" step="any" placeholder="e.g. 149.62" />
+          </div>
+          <div class="field">
+            <label class="field__label">Time (seconds)</label>
+            <input class="field__input" type="number" name="Time"
+                   value="0" min="0" step="any" placeholder="e.g. 0" />
+          </div>
+        </div>
+
+        <details class="advanced" open>
+          <summary>PCA Features V1 – V14</summary>
+          <div class="form-grid">
+            <div class="field"><label class="field__label">V1</label><input class="field__input" type="number" name="V1"  value="-1.3598" step="any"/></div>
+            <div class="field"><label class="field__label">V2</label><input class="field__input" type="number" name="V2"  value="-0.0728" step="any"/></div>
+            <div class="field"><label class="field__label">V3</label><input class="field__input" type="number" name="V3"  value="2.5363"  step="any"/></div>
+            <div class="field"><label class="field__label">V4</label><input class="field__input" type="number" name="V4"  value="1.3782"  step="any"/></div>
+            <div class="field"><label class="field__label">V5</label><input class="field__input" type="number" name="V5"  value="-0.3383" step="any"/></div>
+            <div class="field"><label class="field__label">V6</label><input class="field__input" type="number" name="V6"  value="0.4624"  step="any"/></div>
+            <div class="field"><label class="field__label">V7</label><input class="field__input" type="number" name="V7"  value="0.2396"  step="any"/></div>
+            <div class="field"><label class="field__label">V8</label><input class="field__input" type="number" name="V8"  value="0.0987"  step="any"/></div>
+            <div class="field"><label class="field__label">V9</label><input class="field__input" type="number" name="V9"  value="0.3638"  step="any"/></div>
+            <div class="field"><label class="field__label">V10</label><input class="field__input" type="number" name="V10" value="0.0908" step="any"/></div>
+            <div class="field"><label class="field__label">V11</label><input class="field__input" type="number" name="V11" value="-0.5516" step="any"/></div>
+            <div class="field"><label class="field__label">V12</label><input class="field__input" type="number" name="V12" value="-0.6178" step="any"/></div>
+            <div class="field"><label class="field__label">V13</label><input class="field__input" type="number" name="V13" value="-0.9914" step="any"/></div>
+            <div class="field"><label class="field__label">V14</label><input class="field__input" type="number" name="V14" value="-0.3112" step="any"/></div>
+          </div>
+        </details>
+
+        <details class="advanced">
+          <summary>PCA Features V15 – V28</summary>
+          <div class="form-grid">
+            <div class="field"><label class="field__label">V15</label><input class="field__input" type="number" name="V15" value="1.4682"  step="any"/></div>
+            <div class="field"><label class="field__label">V16</label><input class="field__input" type="number" name="V16" value="-0.4704" step="any"/></div>
+            <div class="field"><label class="field__label">V17</label><input class="field__input" type="number" name="V17" value="0.2079"  step="any"/></div>
+            <div class="field"><label class="field__label">V18</label><input class="field__input" type="number" name="V18" value="0.0258"  step="any"/></div>
+            <div class="field"><label class="field__label">V19</label><input class="field__input" type="number" name="V19" value="0.4039"  step="any"/></div>
+            <div class="field"><label class="field__label">V20</label><input class="field__input" type="number" name="V20" value="0.2514"  step="any"/></div>
+            <div class="field"><label class="field__label">V21</label><input class="field__input" type="number" name="V21" value="-0.0183" step="any"/></div>
+            <div class="field"><label class="field__label">V22</label><input class="field__input" type="number" name="V22" value="0.2778"  step="any"/></div>
+            <div class="field"><label class="field__label">V23</label><input class="field__input" type="number" name="V23" value="-0.1105" step="any"/></div>
+            <div class="field"><label class="field__label">V24</label><input class="field__input" type="number" name="V24" value="0.0669"  step="any"/></div>
+            <div class="field"><label class="field__label">V25</label><input class="field__input" type="number" name="V25" value="0.1285"  step="any"/></div>
+            <div class="field"><label class="field__label">V26</label><input class="field__input" type="number" name="V26" value="-0.1891" step="any"/></div>
+            <div class="field"><label class="field__label">V27</label><input class="field__input" type="number" name="V27" value="0.1336"  step="any"/></div>
+            <div class="field"><label class="field__label">V28</label><input class="field__input" type="number" name="V28" value="-0.0211" step="any"/></div>
+          </div>
+        </details>
+
+        <div class="btn-row">
+          <button type="submit" class="btn btn-primary" id="scanBtn">
+            Analyze Transaction
+          </button>
+          <button type="button" class="btn btn-danger" id="loadSuspicious">
+            ⚠ Load Suspicious Sample
+          </button>
+          <button type="button" class="btn btn-ghost" id="resetBtn">Clear</button>
+        </div>
+
+      </form>
+    </div><!-- /form card -->
+
+    <!-- RIGHT: Result panel -->
+    <div>
+      <div class="card" id="placeholderCard">
+        <div class="empty-state" style="padding:3rem 1rem;">
+          <div style="font-size:2.5rem;margin-bottom:.75rem;opacity:.3;">🔍</div>
+          <p>Fill in transaction data and click<br><strong>Analyze Transaction</strong> to run the scan.</p>
+        </div>
+      </div>
+
+      <div class="result-panel" id="resultPanel">
+        <div class="card">
+          <div class="card__title">Analysis Result</div>
+
+          <!-- Verdict -->
+          <div class="verdict-banner" id="verdictBanner">
+            <div class="verdict-icon" id="verdictIcon"></div>
+            <div>
+              <div class="verdict-label" id="verdictLabel"></div>
+              <div class="verdict-sub"   id="verdictSub"></div>
+            </div>
+          </div>
+
+          <!-- Metric pills -->
+          <div class="metric-row" id="metricRow"></div>
+
+          <!-- Score gauge -->
+          <div class="gauge-wrap">
+            <div class="gauge-label">
+              <span>Anomaly Score (normalised)</span>
+              <span id="gaugeVal">—</span>
+            </div>
+            <div class="gauge-track">
+              <div class="gauge-fill" id="gaugeFill" style="width:0%"></div>
+            </div>
+          </div>
+
+          <!-- Rollback badge -->
+          <div id="rollbackArea" style="margin-bottom:.75rem;display:none;">
+            <span class="rollback-badge">🔄 Auto-Rollback Triggered</span>
+          </div>
+
+          <!-- Gemini box -->
+          <div class="gemini-section">
+            <div class="gemini-header">✨ Gemini AI Analysis</div>
+            <div class="gemini-body" id="geminiBody">Loading AI explanation…</div>
+          </div>
+
+          <!-- Export -->
+          <div class="btn-row mt-2">
+            <button class="btn btn-ghost btn-sm" id="exportJsonBtn">⬇ Export JSON</button>
+            <a href="/export/anomalies" class="btn btn-ghost btn-sm">⬇ Export All CSV</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /split -->
+
+  <!-- ─── Bottom tabs ──────────────────────────────────── -->
+  <div class="card">
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="history">History Table</button>
+      <button class="tab-btn" data-tab="chart">Anomaly Score Trend</button>
+      <button class="tab-btn" data-tab="logs">System Logs</button>
+    </div>
+
+    <div class="tab-pane active" id="tab-history">
+      <div class="flex-between mt-1" style="margin-bottom:.75rem;">
+        <span class="text-small">Last 20 anomaly scans</span>
+        <a href="/export/anomalies" class="btn btn-ghost btn-sm">⬇ CSV Export</a>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr><th>#</th><th>Status</th><th>Score</th><th>Rollback</th><th>Timestamp (UTC)</th></tr>
+          </thead>
+          <tbody id="historyBody">
+            <tr><td colspan="5" class="empty-state">Loading…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="tab-pane" id="tab-chart">
+      <div class="chart-wrap mt-2">
+        <canvas id="anomalyChart"></canvas>
+      </div>
+    </div>
+
+    <div class="tab-pane" id="tab-logs">
+      <div class="flex-between mt-1" style="margin-bottom:.75rem;">
+        <span class="text-small">Recent system events</span>
+        <button class="btn btn-ghost btn-sm" id="refreshLogs">↻ Refresh</button>
+      </div>
+      <div class="log-viewer" id="logViewer">Loading logs…</div>
+    </div>
+  </div>
+
+</div><!-- /page -->
+
+<script>
+/* ═══ TOAST ═══════════════════════════════════════════════ */
+function toast(msg, type = "info") {
+  const icons = { success:"✓", error:"✗", info:"ℹ", warn:"⚠" };
+  const el = document.createElement("div");
+  el.className = `toast ${type}`;
+  el.innerHTML = `<span>${icons[type]||"•"}</span><span>${msg}</span>`;
+  document.getElementById("toast-container").appendChild(el);
+  setTimeout(() => {
+    el.classList.add("dying");
+    el.addEventListener("animationend", () => el.remove());
+  }, 3500);
+}
+
+function setLoading(btn, on) {
+  if (on) { btn.dataset.orig = btn.innerHTML; btn.innerHTML = `<span class="spinner"></span> Analyzing…`; btn.disabled = true; }
+  else     { btn.innerHTML = btn.dataset.orig; btn.disabled = false; }
+}
+
+/* ═══ FEATURE LIST ════════════════════════════════════════ */
+const ANOMALY_FEATURES = ["Time", ...Array.from({length:28},(_,i)=>"V"+(i+1)), "Amount"];
+
+function formToJSON(form) {
+  const obj = {};
+  ANOMALY_FEATURES.forEach(f => obj[f] = 0);
+  new FormData(form).forEach((v,k) => { obj[k] = parseFloat(v) || 0; });
+  return obj;
+}
+
+function validateForm(form) {
+  let ok = true;
+  form.querySelectorAll("input[type=number]").forEach(inp => {
+    if (inp.value === "" || isNaN(parseFloat(inp.value))) {
+      inp.classList.add("invalid"); ok = false;
+    } else inp.classList.remove("invalid");
+  });
+  if (!ok) toast("Please fill all fields with valid numbers.", "warn");
+  return ok;
+}
+
+let lastResult  = null;
+let lastMetrics = null;
+let anomalyChart = null;
+
+/* ═══ SUBMIT ═════════════════════════════════════════════ */
+document.getElementById("anomalyForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  if (!validateForm(e.target)) return;
+
+  const btn = document.getElementById("scanBtn");
+  setLoading(btn, true);
+  lastMetrics = formToJSON(e.target);
+
+  try {
+    const res = await fetch("/anomaly", {
+      method: "POST",
+      headers: {"Content-Type":"application/json"},
+      body: JSON.stringify(lastMetrics)
+    });
+    lastResult = await res.json();
+    if (lastResult.error) throw new Error(lastResult.error);
+
+    renderResult(lastResult);
+
+    const t = lastResult.anomaly ? "error" : "success";
+    toast(lastResult.anomaly
+      ? `Anomaly detected! Score: ${lastResult.anomaly_score.toFixed(4)}. Rollback triggered.`
+      : `Transaction cleared. Score: ${lastResult.anomaly_score.toFixed(4)}`, t);
+
+    await Promise.all([loadHistory(), loadStats()]);
+  } catch (err) {
+    toast("Scan failed: " + err.message, "error");
+  } finally {
+    setLoading(btn, false);
+  }
+});
+
+/* ═══ RENDER RESULT ══════════════════════════════════════ */
+function renderResult(r) {
+  document.getElementById("placeholderCard").style.display = "none";
+  const panel = document.getElementById("resultPanel");
+  panel.classList.add("visible");
+
+  const cls = r.anomaly ? "anomaly" : "normal";
+
+  // Verdict
+  const banner = document.getElementById("verdictBanner");
+  banner.className = `verdict-banner ${cls}`;
+  document.getElementById("verdictIcon").textContent  = r.anomaly ? "🚨" : "✅";
+  document.getElementById("verdictLabel").textContent = r.anomaly ? "Anomaly Detected" : "Transaction Normal";
+  document.getElementById("verdictSub").textContent   = r.alert;
+
+  // Pills
+  document.getElementById("metricRow").innerHTML = `
+    <div class="metric-pill">
+      <div class="metric-pill__label">Status</div>
+      <div class="metric-pill__val val--${cls}">${r.anomaly ? "Anomaly" : "Normal"}</div>
+    </div>
+    <div class="metric-pill">
+      <div class="metric-pill__label">Score</div>
+      <div class="metric-pill__val val--${cls}">${r.anomaly_score.toFixed(5)}</div>
+    </div>
+    <div class="metric-pill">
+      <div class="metric-pill__label">Amount</div>
+      <div class="metric-pill__val">$${(lastMetrics.Amount||0).toFixed(2)}</div>
+    </div>
+    <div class="metric-pill">
+      <div class="metric-pill__label">Rollback</div>
+      <div class="metric-pill__val val--${r.rollback ? "fail" : "pass"}">${r.rollback ? "Yes" : "No"}</div>
+    </div>
+  `;
+
+  // Gauge — map score from [-0.3, +0.3] → [100%, 0%]
+  const normPct = Math.min(100, Math.max(0, ((-r.anomaly_score + 0.15) / 0.3) * 100));
+  const fill = document.getElementById("gaugeFill");
+  fill.style.width      = normPct.toFixed(1) + "%";
+  fill.style.background = r.anomaly ? "#ef4444" : "#22c55e";
+  document.getElementById("gaugeVal").textContent = r.anomaly_score.toFixed(5);
+
+  // Rollback badge
+  document.getElementById("rollbackArea").style.display = r.rollback ? "block" : "none";
+
+  // Gemini
+  document.getElementById("geminiBody").textContent = r.explanation || "No AI explanation available.";
+
+  // Export JSON
+  document.getElementById("exportJsonBtn").onclick = () => {
+    const blob = new Blob([JSON.stringify({metrics: lastMetrics, result: r}, null, 2)],
+                          {type: "application/json"});
+    const a = Object.assign(document.createElement("a"),
+      {href: URL.createObjectURL(blob), download: "anomaly_result.json"});
+    a.click();
+    toast("JSON exported.", "success");
+  };
+
+  panel.scrollIntoView({behavior: "smooth", block: "nearest"});
+}
+
+/* ═══ HISTORY TABLE ══════════════════════════════════════ */
+async function loadHistory() {
+  try {
+    const rows = await fetch("/history/anomalies").then(r => r.json());
+    const tbody = document.getElementById("historyBody");
+    if (!rows.length) {
+      tbody.innerHTML = '<tr><td colspan="5" class="empty-state">No scans yet.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = rows.map(r => `
+      <tr>
+        <td>${r.id}</td>
+        <td><span class="badge badge--${r.is_anomaly ? 'anomaly' : 'normal'}">${r.is_anomaly ? 'Anomaly' : 'Normal'}</span></td>
+        <td>${parseFloat(r.anomaly_score).toFixed(5)}</td>
+        <td><span class="badge badge--${r.rollback_triggered ? 'yes' : 'no'}">${r.rollback_triggered ? 'Yes' : 'No'}</span></td>
+        <td class="text-small">${(r.timestamp||"").replace("T"," ").slice(0,19)}</td>
+      </tr>
+    `).join("");
+  } catch (_) {}
+}
+
+/* ═══ STATS + CHART ══════════════════════════════════════ */
+async function loadStats() {
+  try {
+    const s = await fetch("/stats").then(r => r.json());
+    const a = s.anomalies;
+    document.getElementById("sTotalScans").textContent   = a.total;
+    document.getElementById("sNormalCount").textContent  = a.normal;
+    document.getElementById("sFlaggedCount").textContent = a.flagged;
+    document.getElementById("sFlagRate").textContent     = a.flag_rate + "%";
+    renderChart(a.history);
+  } catch (_) {}
+}
+
+function renderChart(history) {
+  const labels = history.map(h => h.t.slice(11));
+  const scores = history.map(h => h.score);
+  const colors = history.map(h => h.anomaly ? "#ef4444" : "#22c55e");
+
+  if (anomalyChart) anomalyChart.destroy();
+
+  const ctx = document.getElementById("anomalyChart").getContext("2d");
+  anomalyChart = new Chart(ctx, {
+    type: "bar",
+    data: {
+      labels,
+      datasets: [{
+        label: "Anomaly Score",
+        data: scores,
+        backgroundColor: colors,
+        borderColor: colors,
+        borderRadius: 4,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { labels: { color: "#94a3b8", font: { size: 12 } } },
+        tooltip: {
+          callbacks: {
+            label: ctx => ` Score: ${ctx.parsed.y.toFixed(5)} — ${history[ctx.dataIndex].anomaly ? "ANOMALY" : "Normal"}`
+          }
+        }
+      },
+      scales: {
+        x: { ticks: { color: "#64748b" }, grid: { color: "#1e2235" } },
+        y: {
+          ticks: { color: "#64748b" },
+          grid: { color: "#1e2235" },
+          title: { display: true, text: "Score (negative = anomalous)", color: "#64748b", font: {size: 11} }
+        }
+      }
+    }
+  });
+}
+
+/* ═══ LOGS ════════════════════════════════════════════════ */
+async function loadLogs() {
+  try {
+    const logs = await fetch("/logs").then(r => r.json());
+    const el = document.getElementById("logViewer");
+    if (!logs.length) { el.textContent = "No log entries yet."; return; }
+    el.innerHTML = logs.map(l => `
+      <div class="log-line">
+        <span class="log-line__time">${(l.timestamp||"").replace("T"," ").slice(0,19)}</span>
+        <span class="log-line__type ${l.event_type}">[${l.event_type.toUpperCase()}]</span>
+        <span class="log-line__msg">${l.message}</span>
+      </div>
+    `).join("");
+  } catch (_) {}
+}
+
+document.getElementById("refreshLogs").addEventListener("click", () => {
+  loadLogs(); toast("Logs refreshed.", "info");
+});
+
+/* ═══ TABS ════════════════════════════════════════════════ */
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const target = btn.dataset.tab;
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById("tab-" + target).classList.add("active");
+    if (target === "logs")  loadLogs();
+    if (target === "chart") loadStats();
+  });
+});
+
+/* ═══ SAMPLE LOADERS ══════════════════════════════════════ */
+document.getElementById("loadSuspicious").addEventListener("click", () => {
+  const vals = {
+    Amount:8500, Time:406,
+    V1:-4.2, V2:3.9, V3:-7.1, V4:5.3, V5:-3.8,
+    V6:-1.2, V7:-5.7, V8:0.8, V9:-3.3, V10:-7.5,
+    V11:4.1, V12:-9.6, V13:-0.5, V14:-8.1,
+    V15:0.3, V16:-1.8, V17:-11.2, V18:-2.4, V19:0.1,
+    V20:0.3, V21:0.6, V22:-0.3, V23:0.1, V24:0.2,
+    V25:-0.1, V26:0.1, V27:0.1, V28:0.05
+  };
+  const form = document.getElementById("anomalyForm");
+  Object.entries(vals).forEach(([k,v]) => {
+    const el = form.querySelector(`[name="${k}"]`);
+    if (el) el.value = v;
+  });
+  toast("Suspicious transaction loaded — high fraud indicators set.", "warn");
+});
+
+document.getElementById("resetBtn").addEventListener("click", () => {
+  document.getElementById("anomalyForm").reset();
+  document.getElementById("placeholderCard").style.display = "";
+  document.getElementById("resultPanel").classList.remove("visible");
+});
+
+/* ═══ INIT ════════════════════════════════════════════════ */
+(async () => {
+  await Promise.all([loadHistory(), loadStats()]);
+})();
+</script>
+</body>
+</html>

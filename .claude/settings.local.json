@@ -1,0 +1,24 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(venv/Scripts/python.exe train_anomaly.py)",
+      "Bash(venv/Scripts/python.exe app.py)",
+      "Bash(curl -s -X POST http://localhost:5000/predict -H 'Content-Type: application/json' -d '{\"LOC_TOTAL\":320,\"CYCLOMATIC_COMPLEXITY\":15,\"BRANCH_COUNT\":12,\"HALSTEAD_EFFORT\":8500,\"LOC_EXECUTABLE\":200,\"NUM_OPERATORS\":170,\"NUM_OPERANDS\":180}')",
+      "Bash(curl -s -X POST http://localhost:5000/anomaly -H 'Content-Type: application/json' -d '{\"Amount\":149.62,\"Time\":0,\"V1\":-1.36,\"V2\":-0.07,\"V3\":2.54}')",
+      "Bash(taskkill /F /IM python.exe)",
+      "Bash(curl -s -X POST http://localhost:5000/anomaly -H 'Content-Type: application/json' -d '{\"Amount\":149.62,\"Time\":0,\"V1\":-1.36,\"V2\":-0.07}')",
+      "Bash(netstat -ano)",
+      "Bash(taskkill /F /PID 33676 /PID 19944 /PID 6116)",
+      "Bash(curl -s http://localhost:5000/)",
+      "Bash(curl -s -X POST http://localhost:5000/anomaly -H 'Content-Type: application/json' -d '{\"Amount\":8500,\"Time\":406,\"V1\":-4.2,\"V2\":3.9,\"V3\":-7.1,\"V4\":5.3,\"V10\":-7.5,\"V14\":-8.1,\"V17\":-11.2}')",
+      "Bash(curl -s http://localhost:5000/history/predictions)",
+      "Bash(curl -s -X POST http://localhost:5000/predict -H 'Content-Type: application/json' -d '{\"LOC_TOTAL\":50,\"CYCLOMATIC_COMPLEXITY\":2,\"BRANCH_COUNT\":2,\"HALSTEAD_EFFORT\":120,\"LOC_EXECUTABLE\":30,\"NUM_OPERATORS\":15,\"NUM_OPERANDS\":12}')",
+      "Bash(python3 -c \"import sys,json; d=json.load\\(sys.stdin\\); print\\('PREDICT OK:', d\\)\")",
+      "Bash(curl -s -X POST http://localhost:5000/anomaly -H 'Content-Type: application/json' -d '{\"Amount\":10.5,\"Time\":100}')",
+      "Bash(python3 -c \"import sys,json; d=json.load\\(sys.stdin\\); print\\('ANOMALY OK:', d\\)\")",
+      "Bash(curl -s -X POST http://localhost:5000/gemini-explain -H 'Content-Type: application/json' -d '{\"mode\":\"predict\",\"metrics\":{},\"prediction\":\"Pass\",\"defect_probability\":0.1,\"risk_level\":\"Low\"}')",
+      "Bash(python3 -c \"import sys,json; d=json.load\\(sys.stdin\\); print\\('GEMINI OK:', d['explanation'][:80]+'...'\\)\")",
+      "Bash(curl -s -X POST http://localhost:5000/predict -H 'Content-Type: application/json' -d '{\"LOC_BLANK\":0,\"BRANCH_COUNT\":2,\"LOC_CODE_AND_COMMENT\":0,\"LOC_COMMENTS\":0,\"CYCLOMATIC_COMPLEXITY\":2,\"DESIGN_COMPLEXITY\":1,\"ESSENTIAL_COMPLEXITY\":1,\"LOC_EXECUTABLE\":20,\"HALSTEAD_CONTENT\":10,\"HALSTEAD_DIFFICULTY\":3,\"HALSTEAD_EFFORT\":100,\"HALSTEAD_ERROR_EST\":0,\"HALSTEAD_LENGTH\":30,\"HALSTEAD_LEVEL\":0.3,\"HALSTEAD_PROG_TIME\":5,\"HALSTEAD_VOLUME\":80,\"NUM_OPERANDS\":10,\"NUM_OPERATORS\":8,\"NUM_UNIQUE_OPERANDS\":5,\"NUM_UNIQUE_OPERATORS\":4,\"LOC_TOTAL\":30}')"
+    ]
+  }
+}
