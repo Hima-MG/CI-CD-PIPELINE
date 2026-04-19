@@ -1,0 +1,26 @@
+# Virtual environment
+venv/
+.venv/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Logs
+*.log
+flask.log
+
+# Local DB (reset on each deploy anyway)
+pipeline.db
+
+# Jenkins binary — 95 MB, not needed for Render
+jenkins.war
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
